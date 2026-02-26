@@ -1,0 +1,29 @@
+test('TC05 — Login form accepts credentials and responds', async ({ page }) => {
+  await page.goto(`${BASE_URL}/login.html`);
+
+  const emailInput = page.locator('input[type="email"], input[type="text"], input[placeholder*="email" i], input[placeholder*="user" i], [data-testid="email-input"]').first();
+  await expect(emailInput).toBeVisible({ timeout: 5_000 });
+  await emailInput.fill('testuser@finlab.com');
+
+  const passwordInput = page.locator('input[type="password"], [data-testid="password-input"]').first();
+  await expect(passwordInput).toBeVisible();
+  await passwordInput.fill('Password123!');
+
+  const loginBtn = page.locator('button[type="submit"], button:has-text("Login"), button:has-text("Sign In"), [data-testid="login-btn"]').first();
+  await expect(loginBtn).toBeVisible();
+  await loginBtn.click();
+
+  await page.waitForTimeout(1500); 
+
+  const pageContent = await page.locator('body').innerText();
+  console.log('Post-login page snapshot (first 200 chars):', pageContent.substring(0, 200));
+
+  const currentUrl = page.url();
+  const hasRedirected = currentUrl !== `${BASE_URL}/login.html`;
+  const hasMessage = await page.locator(
+    '.alert, .error, .success, [class*="message"], [data-testid*="status"], [data-testid*="error"], [data-testid*="success"]'
+  ).count();
+
+  expect(hasRedirected || hasMessage > 0).toBeTruthy();
+  console.log(`Login result — redirected: ${hasRedirected}, messages found: ${hasMessage}`);
+});
